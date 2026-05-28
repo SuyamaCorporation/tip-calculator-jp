@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>チップ計算機</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@keyframes countPulse {
+  0% { transform: scale(0.85); opacity: 0.4; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.count-pulse { animation: countPulse 0.45s ease-out; }
+</style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-950 via-sky-900 to-slate-950 text-sky-50">
+<main class="max-w-3xl mx-auto p-6">
+  <header class="mb-6">
+    <h1 class="text-3xl font-bold tracking-tight text-orange-300">チップ計算機</h1>
+    <p class="text-sky-200/60 text-sm mt-1">海外旅行向け · 切り上げ単位 + 通貨表記対応</p>
+  </header>
+
+  <section class="bg-sky-950/60 backdrop-blur ring-1 ring-orange-300/20 rounded-xl p-5 mb-5 space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="amount" class="block text-xs text-sky-200 mb-1">金額</label>
+        <input id="amount" type="number" min="0" step="0.01" placeholder="100.00" aria-label="金額"
+          class="w-full bg-sky-950 border border-sky-700 rounded-lg p-2 text-lg font-mono focus:ring-2 focus:ring-orange-300 focus:outline-none">
+      </div>
+      <div>
+        <label for="people" class="block text-xs text-sky-200 mb-1">人数</label>
+        <input id="people" type="number" min="1" step="1" value="1" aria-label="人数"
+          class="w-full bg-sky-950 border border-sky-700 rounded-lg p-2 text-lg font-mono focus:ring-2 focus:ring-orange-300 focus:outline-none">
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs text-sky-200 mb-2">チップ率</label>
+      <div role="radiogroup" aria-label="チップ率" class="grid grid-cols-5 gap-2">
+        <label><input type="radio" name="rate" value="10" class="sr-only peer" aria-label="10%"><span class="block text-center py-2 rounded-lg border border-sky-700 bg-sky-900/40 peer-checked:bg-orange-300 peer-checked:text-sky-950 peer-checked:border-orange-200 peer-focus:ring-2 peer-focus:ring-orange-200 cursor-pointer transition text-sm">10%</span></label>
+        <label><input type="radio" name="rate" value="15" class="sr-only peer" checked aria-label="15%"><span class="block text-center py-2 rounded-lg border border-sky-700 bg-sky-900/40 peer-checked:bg-orange-300 peer-checked:text-sky-950 peer-checked:border-orange-200 peer-focus:ring-2 peer-focus:ring-orange-200 cursor-pointer transition text-sm">15%</span></label>
+        <label><input type="radio" name="rate" value="18" class="sr-only peer" aria-label="18%"><span class="block text-center py-2 rounded-lg border border-sky-700 bg-sky-900/40 peer-checked:bg-orange-300 peer-checked:text-sky-950 peer-checked:border-orange-200 peer-focus:ring-2 peer-focus:ring-orange-200 cursor-pointer transition text-sm">18%</span></label>
+        <label><input type="radio" name="rate" value="20" class="sr-only peer" aria-label="20%"><span class="block text-center py-2 rounded-lg border border-sky-700 bg-sky-900/40 peer-checked:bg-orange-300 peer-checked:text-sky-950 peer-checked:border-orange-200 peer-focus:ring-2 peer-focus:ring-orange-200 cursor-pointer transition text-sm">20%</span></label>
+        <label><input type="radio" name="rate" value="custom" class="sr-only peer" aria-label="カスタム"><span class="block text-center py-2 rounded-lg border border-sky-700 bg-sky-900/40 peer-checked:bg-orange-300 peer-checked:text-sky-950 peer-checked:border-orange-200 peer-focus:ring-2 peer-focus:ring-orange-200 cursor-pointer transition text-sm">任意</span></label>
+      </div>
+      <div id="custom-wrap" class="mt-2 hidden">
+        <input id="custom-rate" type="number" min="0" max="100" step="0.5" placeholder="カスタム% (例: 22)" aria-label="カスタム率"
+          class="w-full bg-sky-950 border border-sky-700 rounded-lg p-2 focus:ring-2 focus:ring-orange-300 focus:outline-none">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="round" class="block text-xs text-sky-200 mb-1">切り上げ単位</label>
+        <select id="round" aria-label="切り上げ単位"
+          class="w-full bg-sky-950 border border-sky-700 rounded-lg p-2 focus:ring-2 focus:ring-orange-300">
+          <option value="0.01">単位なし (0.01)</option>
+          <option value="1" selected>1 単位</option>
+          <option value="100">100 単位</option>
+          <option value="1000">1000 単位</option>
+        </select>
+      </div>
+      <div>
+        <label for="currency" class="block text-xs text-sky-200 mb-1">通貨表記</label>
+        <select id="currency" aria-label="通貨"
+          class="w-full bg-sky-950 border border-sky-700 rounded-lg p-2 focus:ring-2 focus:ring-orange-300">
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="JPY">JPY (¥)</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="calc-btn" aria-label="計算実行"
+      class="w-full px-5 py-3 bg-orange-300 hover:bg-orange-200 text-sky-950 font-bold rounded-lg focus:ring-2 focus:ring-orange-200 transition">
+      計算する
+    </button>
+  </section>
+
+  <section class="bg-sky-950/60 backdrop-blur ring-1 ring-orange-300/20 rounded-xl p-5" aria-live="polite" aria-label="計算結果">
+    <h2 class="text-orange-300 font-semibold text-sm mb-3">結果</h2>
+    <div id="result" class="space-y-2">
+      <p class="text-sky-300/50 text-sm">金額と人数を入力して「計算する」を押してください。</p>
+    </div>
+  </section>
+
+  <footer class="mt-8 text-center text-xs text-sky-300/40">
+    チップ計算機 v1.0 · 通貨は表示のみ・換算なし
+  </footer>
+</main>
+
+<script>
+(function() {
+  'use strict';
+  const KEY = 'tip-calculator-jp:lastSettings';
+
+  const $ = (id) => document.getElementById(id);
+  const symbols = { USD: '$', EUR: '€', JPY: '¥' };
+
+  function getRate() {
+    const sel = document.querySelector('input[name="rate"]:checked');
+    if (!sel) return 15;
+    if (sel.value === 'custom') {
+      const v = parseFloat($('custom-rate').value);
+      return isNaN(v) ? 0 : v;
+    }
+    return parseFloat(sel.value);
+  }
+
+  function roundUp(value, unit) {
+    if (unit <= 0) return value;
+    return Math.ceil(value / unit) * unit;
+  }
+
+  function formatCurrency(n, currency) {
+    const sym = symbols[currency] || '';
+    const digits = currency === 'JPY' ? 0 : 2;
+    return sym + new Intl.NumberFormat('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+  }
+
+  function animateNumber(el, target, currency) {
+    const start = 0;
+    const dur = 480;
+    const t0 = performance.now();
+    function step(now) {
+      const t = Math.min((now - t0) / dur, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = formatCurrency(start + (target - start) * eased, currency);
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = formatCurrency(target, currency);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function calc() {
+    const amount = parseFloat($('amount').value);
+    const people = Math.max(1, parseInt($('people').value, 10) || 1);
+    const rate = getRate();
+    const unit = parseFloat($('round').value);
+    const currency = $('currency').value;
+    const resultEl = $('result');
+
+    if (isNaN(amount) || amount < 0) {
+      resultEl.innerHTML = '<p class="text-rose-300 text-sm">有効な金額を入力してください。</p>';
+      return;
+    }
+
+    const tip = amount * (rate / 100);
+    const total = amount + tip;
+    const totalRounded = roundUp(total, unit);
+    const tipRounded = totalRounded - amount;
+    const perPersonRaw = totalRounded / people;
+    const perPerson = roundUp(perPersonRaw, unit);
+    const collected = perPerson * people;
+    const overflow = collected - totalRounded;
+
+    resultEl.innerHTML = '';
+
+    function row(label, value, big = false) {
+      const d = document.createElement('div');
+      d.className = 'flex items-center justify-between ' + (big ? 'bg-orange-300/15 ring-1 ring-orange-300/40 rounded-lg p-3' : 'border-b border-sky-800/50 py-1.5');
+      const l = document.createElement('span');
+      l.className = 'text-' + (big ? 'orange-200 font-semibold' : 'sky-300/80 text-sm');
+      l.textContent = label;
+      const v = document.createElement('span');
+      v.className = 'font-mono ' + (big ? 'text-2xl text-orange-200 font-bold count-pulse' : 'text-sky-100 text-sm');
+      d.appendChild(l);
+      d.appendChild(v);
+      resultEl.appendChild(d);
+      return v;
+    }
+
+    const ppEl = row('一人あたり', 0, true);
+    const totEl = row('合計', 0, false);
+    const tipEl = row('チップ', 0, false);
+    const subEl = row('小計 (元金)', 0, false);
+    const collectedEl = row('集金合計 (人数×単価)', 0, false);
+    if (overflow > 0) {
+      const overEl = row('多めに集まる差額', 0, false);
+      animateNumber(overEl, overflow, currency);
+    }
+    const meta = document.createElement('p');
+    meta.className = 'text-xs text-sky-300/60 mt-2';
+    meta.textContent = `チップ率 ${rate}% · 切り上げ単位 ${unit} · ${people}人で割勘`;
+    resultEl.appendChild(meta);
+
+    animateNumber(ppEl, perPerson, currency);
+    animateNumber(totEl, totalRounded, currency);
+    animateNumber(tipEl, tipRounded, currency);
+    animateNumber(subEl, amount, currency);
+    animateNumber(collectedEl, collected, currency);
+
+    saveSettings();
+  }
+
+  function saveSettings() {
+    try {
+      const settings = {
+        amount: $('amount').value,
+        people: $('people').value,
+        rate: document.querySelector('input[name="rate"]:checked')?.value,
+        customRate: $('custom-rate').value,
+        round: $('round').value,
+        currency: $('currency').value,
+      };
+      localStorage.setItem(KEY, JSON.stringify(settings));
+    } catch (e) {}
+  }
+
+  function restoreSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!s) return;
+      if (s.amount) $('amount').value = s.amount;
+      if (s.people) $('people').value = s.people;
+      if (s.rate) {
+        const r = document.querySelector(`input[name="rate"][value="${s.rate}"]`);
+        if (r) r.checked = true;
+      }
+      if (s.customRate) $('custom-rate').value = s.customRate;
+      if (s.round) $('round').value = s.round;
+      if (s.currency) $('currency').value = s.currency;
+      updateCustomVisibility();
+    } catch (e) {}
+  }
+
+  function updateCustomVisibility() {
+    const sel = document.querySelector('input[name="rate"]:checked');
+    $('custom-wrap').classList.toggle('hidden', !(sel && sel.value === 'custom'));
+  }
+
+  document.querySelectorAll('input[name="rate"]').forEach(el => {
+    el.addEventListener('change', updateCustomVisibility);
+  });
+
+  $('calc-btn').addEventListener('click', calc);
+
+  ['amount', 'people', 'custom-rate'].forEach(id => {
+    $(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); calc(); }
+    });
+  });
+
+  restoreSettings();
+})();
+</script>
+</body>
+</html>
